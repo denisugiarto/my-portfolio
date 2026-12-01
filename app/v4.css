@@ -1063,9 +1063,10 @@ body {
   z-index: 1;
   font: 500 13px var(--mono);
   color: #c4c4be;
-  background: rgba(21, 21, 21, 0.82);
-  padding: 4px 8px;
-  border-radius: 6px;
+  /* Solid chip so the blocks behind never cut through the label (#C4C4BE on #141414 ~ 11:1). */
+  background: #141414;
+  padding: 8px 12px;
+  border-radius: 8px;
 }
 /* heroStat: real before -> after chart. */
 .v4-blog .featured .viz .stat {

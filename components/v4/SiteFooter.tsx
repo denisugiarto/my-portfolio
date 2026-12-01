@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/v4/IntentLink";
 import { T } from "@/lib/v4/i18n";
 
 type Props = { variant?: "home" | "blog" | "article" | "page" };

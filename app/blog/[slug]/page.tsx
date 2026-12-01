@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/v4/IntentLink";
 import { notFound } from "next/navigation";
 import SiteFooter from "@/components/v4/SiteFooter";
 import SiteHeader from "@/components/v4/SiteHeader";
@@ -19,6 +19,7 @@ import {
 } from "@/lib/v4/blog";
 import { T } from "@/lib/v4/i18n";
 import { SITE_URL, jsonLd } from "@/lib/v4/site";
+import "./code-theme.css";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;

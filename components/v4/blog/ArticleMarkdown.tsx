@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { Components } from "react-markdown";
 import MarkdownComponent from "react-markdown";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { a11yDark } from "react-syntax-highlighter/dist/cjs/styles/prism";
 import remarkGfm from "remark-gfm";
 import { createSlugger, levelFor, minHeadingDepth } from "@/lib/v4/blog";
 
@@ -14,38 +13,9 @@ function nodeText(node: HastNode | undefined): string {
   return (node.children || []).map(nodeText).join("");
 }
 
-/** v4 code block palette (prototype: #0E0E0E bg, #E4E4DE text, #FF8A66 keywords, #9BE2B0 strings). */
-const codeStyle: Record<string, React.CSSProperties> = {
-  ...a11yDark,
-  'pre[class*="language-"]': {
-    ...(a11yDark['pre[class*="language-"]'] as React.CSSProperties),
-    background: "#0E0E0E",
-    margin: 0,
-    padding: "20px 22px",
-    borderRadius: 16,
-  },
-  'code[class*="language-"]': {
-    ...(a11yDark['code[class*="language-"]'] as React.CSSProperties),
-    background: "none",
-    color: "#E4E4DE",
-  },
-  comment: { color: "#8A8A84" },
-  prolog: { color: "#8A8A84" },
-  keyword: { color: "#FF8A66" },
-  string: { color: "#9BE2B0" },
-  "template-string": { color: "#9BE2B0" },
-  "attr-value": { color: "#9BE2B0" },
-  builtin: { color: "#9BE2B0" },
-  number: { color: "#FF8A66" },
-  boolean: { color: "#FF8A66" },
-  constant: { color: "#FF8A66" },
-  function: { color: "#FFFFFF" },
-  "class-name": { color: "#FFFFFF" },
-  operator: { color: "#A8A8A2" },
-  punctuation: { color: "#A8A8A2" },
-  tag: { color: "#FF8A66" },
-  "attr-name": { color: "#E4E4DE" },
-};
+/** Token colours live in app/blog/[slug]/code-theme.css (class-based, no inline styles).
+ *  An empty theme stops the library from adding its default light theme inline on <code>. */
+const NO_THEME = {};
 
 /**
  * Markdown from Sanity rendered with v4 article styles. Headings get ids from the
@@ -103,7 +73,8 @@ export default function ArticleMarkdown({ children }: { children: string }) {
         <div className="code">
           <SyntaxHighlighter
             language={match?.[1] || "text"}
-            style={codeStyle}
+            useInlineStyles={false}
+            style={NO_THEME}
             PreTag="pre"
           >
             {text.replace(/\n$/, "")}
