@@ -1,36 +1,38 @@
-import { Layout } from "@/components/Layout/Layout";
-import Markdown from "@/components/ui/markdown";
-import BlogHeader from "@/features/blog/blog-header";
-import RelatedArticles from "@/features/blog/related-articles";
-import { urlFor } from "@/lib/sanity";
-import {
-  getBlogPostBySlug,
-  getBlogPosts,
-  getRelatedBlogPosts,
-} from "@/lib/sanity-queries";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import SiteFooter from "@/components/v4/SiteFooter";
+import SiteHeader from "@/components/v4/SiteHeader";
+import SkipLink from "@/components/v4/SkipLink";
+import ArticleEnhancer from "@/components/v4/blog/ArticleEnhancer";
+import ArticleMarkdown from "@/components/v4/blog/ArticleMarkdown";
+import ShareButtons from "@/components/v4/blog/ShareButtons";
+import { urlFor } from "@/lib/sanity";
+import { getBlogPostBySlug, getBlogPosts } from "@/lib/sanity-queries";
+import {
+  excerptOf,
+  extractHeadings,
+  formatDate,
+  markdownToText,
+  readingMinutes,
+} from "@/lib/v4/blog";
+import { T } from "@/lib/v4/i18n";
+import { SITE_URL, jsonLd } from "@/lib/v4/site";
 
 interface BlogPostPageProps {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
 }
 
-// Enable ISR with 60 second revalidation
+// ISR with 60 second revalidation (unchanged)
 export const revalidate = 60;
 
 export async function generateStaticParams() {
   try {
     const articles = await getBlogPosts();
     return articles
-      .filter((article) => article.slug?.current)
-      .map((article) => ({
-        slug: article.slug.current,
-      }));
+      .filter((a) => a.slug?.current)
+      .map((a) => ({ slug: a.slug.current }));
   } catch (error) {
     console.error("Error generating static params:", error);
     return [];
@@ -40,116 +42,210 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
-  // Return early if error to maintain default metadata handling
   try {
     const { slug } = await params;
     const article = await getBlogPostBySlug(slug);
-
-    if (!article) {
-      return {
-        title: `Article ${slug} Not Found`,
-      };
-    }
-
+    if (!article) return { title: "Article not found" };
+    const description =
+      article.seo?.metaDescription || excerptOf(article, 160);
+    const ogSrc = article.seo?.ogImage || article.coverImage;
+    const image = ogSrc
+      ? urlFor(ogSrc).width(1200).height(630).fit("crop").url()
+      : "/og.png";
     return {
       title: article.seo?.metaTitle || article.title,
-      description: article.seo?.metaDescription || article.excerpt || "",
+      description,
+      alternates: { canonical: `/blog/${slug}` },
       openGraph: {
         title: article.title,
-        description: article.excerpt || "",
+        description,
         type: "article",
+        url: `/blog/${slug}`,
         publishedTime: article.publishedAt,
         authors: ["Deni Sugiarto"],
         tags: article.tags?.map((tag) => tag.name),
-        images: article.coverImage
-          ? [
-              {
-                url: article.coverImage.toString(),
-                width: 1200,
-                height: 630,
-                alt: article.title,
-              },
-            ]
-          : undefined,
+        images: [{ url: image, width: 1200, height: 630, alt: article.title }],
       },
       twitter: {
         card: "summary_large_image",
         title: article.title,
-        description: article.excerpt || "",
+        description,
+        images: [image],
       },
     };
-  } catch (error) {
-    return {
-      title: "Article Not Found",
-    };
+  } catch {
+    return { title: "Article not found" };
   }
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
-  try {
-    const { slug } = await params;
-    const article = await getBlogPostBySlug(slug);
+  const { slug } = await params;
+  const [article, all] = await Promise.all([
+    getBlogPostBySlug(slug),
+    getBlogPosts(),
+  ]);
+  if (!article) notFound();
 
-    if (!article) {
-      notFound();
-    }
+  const minutes = readingMinutes(article);
+  const headings = extractHeadings(article.content || "");
+  const url = `${SITE_URL}/blog/${slug}`;
+  // Hide the lede when the body already opens with the same text (common in Sanity posts).
+  const excerpt = article.excerpt?.trim();
+  const norm = (t: string) => t.replace(/\s+/g, " ").trim().slice(0, 80).toLowerCase();
+  const lede =
+    excerpt && !norm(markdownToText(article.content || "")).startsWith(norm(markdownToText(excerpt)).slice(0, 60))
+      ? excerpt
+      : undefined;
 
-    const tagIds = article.tags?.map((tag) => tag._id) || [];
-    const relatedArticles = await getRelatedBlogPosts(article._id, tagIds, 3);
+  // Next post = the one published right before this one (wraps to the newest).
+  const list = all.filter((p) => p.slug?.current);
+  const idx = list.findIndex((p) => p.slug.current === slug);
+  const next =
+    list.length > 1 ? list[(idx + 1) % list.length] ?? list[0] : null;
+  const nextPost = next && next.slug.current !== slug ? next : null;
 
-    return (
-      <Layout activeNavbar="Blog" isNavColorBlack>
-        <section className="container px-4 pb-16 pt-32 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full min-w-0 max-w-5xl">
-            <Link
-              href="/blog"
-              className="mb-8 inline-flex items-center gap-2 border-4 border-foreground bg-accent px-4 py-2 text-sm font-black uppercase tracking-widest text-accent-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))] transition-none hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_hsl(var(--foreground))]"
+  const cover = article.coverImage
+    ? urlFor(article.coverImage).width(1400).height(788).fit("crop").url()
+    : null;
+
+  const posting = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: excerptOf(article, 160),
+    datePublished: article.publishedAt,
+    mainEntityOfPage: url,
+    url,
+    image: cover || `${SITE_URL}/og.png`,
+    author: {
+      "@type": "Person",
+      name: "Deni Sugiarto",
+      url: `${SITE_URL}/`,
+    },
+    publisher: { "@type": "Person", name: "Deni Sugiarto" },
+    keywords: [article.category?.name, ...(article.tags || []).map((t) => t.name)]
+      .filter(Boolean)
+      .join(", "),
+    timeRequired: `PT${minutes}M`,
+  };
+
+  return (
+    <div className="v4 v4-blog">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(posting) }}
+      />
+      <div className="progress" id="progress" aria-hidden="true" />
+      <SkipLink />
+      <SiteHeader active="blog" solid />
+      <main id="isi" className="pad">
+        <article>
+          <div className="art-head">
+            <div className="label">
+              <Link href="/blog">← Blog</Link>
+              {article.category?.name && <> · {article.category.name}</>}
+            </div>
+            <h1>{article.title}</h1>
+            {lede && <p className="lede">{lede}</p>}
+            <div className="byline">
+              <span className="avatar" aria-hidden="true">
+                DS
+              </span>
+              <span>Deni Sugiarto</span>
+              <span>
+                ·{" "}
+                <time dateTime={article.publishedAt}>
+                  <T
+                    en={formatDate(article.publishedAt, "en")}
+                    id={formatDate(article.publishedAt, "id")}
+                  />
+                </time>
+              </span>
+              <span>· {minutes} min</span>
+            </div>
+          </div>
+
+          <div className="art-grid">
+            <nav
+              className="toc"
+              aria-label="On this page"
+              style={headings.length ? undefined : { visibility: "hidden" }}
             >
-              <ArrowLeft className="h-5 w-5 stroke-[3]" />
-              BACK TO ARTICLES
-            </Link>
+              <p>
+                <T en="On this page" id="Di halaman ini" />
+              </p>
+              <ol id="toc">
+                {headings.map((h) => (
+                  <li key={h.id} className={h.level === 3 ? "lvl3" : undefined}>
+                    <a href={`#${h.id}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
 
-            <article className="mb-8 w-full overflow-hidden border-4 border-foreground bg-card shadow-[4px_4px_0px_0px_hsl(var(--foreground))] md:mb-12 md:shadow-[12px_12px_0px_0px_hsl(var(--foreground))]">
-              <div className="border-b-4 border-foreground bg-background px-4 py-8 sm:px-8 lg:px-16">
-                <div className="mx-auto w-full min-w-0 max-w-3xl overflow-hidden">
-                  <BlogHeader article={article} />
+            <div className="art-prose">
+              {cover && (
+                <figure className="figure" style={{ padding: 0, overflow: "hidden" }}>
+                  <Image
+                    src={cover}
+                    alt={article.title}
+                    width={1400}
+                    height={788}
+                    sizes="(max-width: 1100px) 100vw, 700px"
+                    priority
+                    style={{ borderRadius: 0 }}
+                  />
+                </figure>
+              )}
+
+              {article.content && <ArticleMarkdown>{article.content}</ArticleMarkdown>}
+
+              {article.tags && article.tags.length > 0 && (
+                <div className="meta" style={{ marginTop: 32 }}>
+                  {article.tags.map((t) => (
+                    <span className="chip" key={t._id}>
+                      {t.name}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="art-end">
+                <ShareButtons url={url} title={article.title} />
+                <div className="hire">
+                  <h2>
+                    <T
+                      en="Got a slow dashboard or messy data?"
+                      id="Punya dashboard lambat atau data berantakan?"
+                    />
+                  </h2>
+                  <a className="btn btn-hot" href="/#kontak">
+                    <T en="Let's talk" id="Ayo ngobrol" />
+                  </a>
+                </div>
+                <div className="next">
+                  <Link href="/blog">
+                    <span>
+                      ← <T en="All posts" id="Semua tulisan" />
+                    </span>
+                    <strong>Blog</strong>
+                  </Link>
+                  {nextPost && (
+                    <Link href={`/blog/${nextPost.slug.current}`}>
+                      <span>
+                        <T en="Next" id="Berikutnya" /> →
+                      </span>
+                      <strong>{nextPost.title}</strong>
+                    </Link>
+                  )}
                 </div>
               </div>
-
-              {article.coverImage && (
-                <div className="border-b-4 border-foreground bg-background px-4 py-4 sm:px-6 lg:px-8">
-                  <div className="relative mx-auto aspect-[16/9] max-w-4xl overflow-hidden border-4 border-foreground bg-muted shadow-[4px_4px_0px_0px_hsl(var(--foreground))] md:shadow-[8px_8px_0px_0px_hsl(var(--foreground))]">
-                    <Image
-                      src={urlFor(article.coverImage)
-                        .width(1200)
-                        .height(630)
-                        .url()}
-                      alt={article.title}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1200px"
-                      priority
-                    />
-                  </div>
-                </div>
-              )}
-
-              {article.content && (
-                <div className="w-full max-w-full overflow-hidden bg-background px-4 py-8 sm:px-8 lg:px-16">
-                  <Markdown className="prose prose-base sm:prose-lg md:prose-xl dark:prose-invert prose-headings:font-black prose-headings:uppercase prose-p:font-bold prose-p:leading-relaxed prose-a:font-black prose-a:text-primary hover:prose-a:underline hover:prose-a:bg-primary hover:prose-a:text-primary-foreground prose-img:border-4 prose-img:border-foreground prose-img:max-w-full prose-img:h-auto prose-img:shadow-[4px_4px_0px_0px_hsl(var(--foreground))] md:prose-img:shadow-[8px_8px_0px_0px_hsl(var(--foreground))] mx-auto max-w-3xl break-words">
-                    {article.content}
-                  </Markdown>
-                </div>
-              )}
-            </article>
-
-            <RelatedArticles articles={relatedArticles} />
+            </div>
           </div>
-        </section>
-      </Layout>
-    );
-  } catch (error) {
-    console.error("Error loading article:", error);
-    notFound();
-  }
+        </article>
+      </main>
+      <SiteFooter variant="article" />
+      <ArticleEnhancer />
+    </div>
+  );
 }
