@@ -44,8 +44,8 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
 
   return (
     <div className="mb-12">
-      <h3 className="mb-8 inline-block border-b-4 border-foreground pb-2 text-2xl font-black uppercase tracking-widest md:text-3xl">
-        PROJECT GALLERY
+      <h3 className="label">
+        Gallery
       </h3>
 
       {/* Gallery Grid */}
@@ -53,7 +53,7 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
         {images.map((image, index) => (
           <div
             key={index}
-            className="group cursor-pointer overflow-hidden border-4 border-foreground bg-card shadow-[8px_8px_0px_0px_hsl(var(--foreground))] transition-none hover:-translate-x-[4px] hover:-translate-y-[4px] hover:shadow-[12px_12px_0px_0px_hsl(var(--foreground))]"
+            className="group cursor-pointer overflow-hidden rounded-[20px] border border-[rgba(17,17,17,.08)] bg-paper-2"
             onClick={() => openModal(index)}
           >
             <Image
@@ -61,7 +61,7 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
               alt={`${title} - Image ${index + 1}`}
               width={400}
               height={300}
-              className="h-auto w-full object-cover grayscale-[20%] transition-none group-hover:grayscale-0"
+              className="h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               loading="lazy"
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
@@ -82,9 +82,9 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
             <Button
               type="button"
               onClick={closeModal}
-              className="absolute -top-16 right-0 z-10 flex h-14 w-14 items-center justify-center border-4 border-background bg-foreground text-background transition-none hover:bg-background hover:text-foreground"
+              className="absolute -top-16 right-0 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-paper-2 text-ink hover:bg-hot"
             >
-              <X size={36} className="stroke-[3]" />
+              <X size={24} />
             </Button>
 
             {/* Navigation Buttons */}
@@ -96,9 +96,9 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
                     e.stopPropagation();
                     prevImage();
                   }}
-                  className="absolute -left-16 top-1/2 z-10 flex h-14 w-14 -translate-y-1/2 items-center justify-center border-4 border-background bg-foreground text-background hover:-translate-x-[4px] hover:bg-background hover:text-foreground sm:left-4 sm:h-20 sm:w-20"
+                  className="absolute -left-16 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-paper-2 text-ink hover:bg-hot sm:left-4"
                 >
-                  <ChevronLeft size={48} className="stroke-[3]" />
+                  <ChevronLeft size={28} />
                 </Button>
                 <Button
                   type="button"
@@ -106,15 +106,15 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
                     e.stopPropagation();
                     nextImage();
                   }}
-                  className="absolute -right-16 top-1/2 z-10 flex h-14 w-14 -translate-y-1/2 items-center justify-center border-4 border-background bg-foreground text-background hover:translate-x-[4px] hover:bg-background hover:text-foreground sm:right-4 sm:h-20 sm:w-20"
+                  className="absolute -right-16 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-paper-2 text-ink hover:bg-hot sm:right-4"
                 >
-                  <ChevronRight size={48} className="stroke-[3]" />
+                  <ChevronRight size={28} />
                 </Button>
               </>
             )}
 
             {/* Image */}
-            <div className="border-8 border-background bg-foreground p-2 shadow-[16px_16px_0px_0px_#000] md:p-4">
+            <div className="overflow-hidden rounded-[20px] bg-ink p-2 md:p-3">
               <Image
                 src={urlFor(images[selectedImage])
                   .width(1200)
@@ -130,7 +130,7 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
 
             {/* Image Counter */}
             {images.length > 1 && (
-              <div className="absolute -bottom-16 left-1/2 -translate-x-1/2 border-4 border-background bg-foreground px-6 py-2 text-2xl font-black tracking-widest text-background">
+              <div className="absolute -bottom-14 left-1/2 -translate-x-1/2 rounded-full bg-paper-2 px-4 py-1 font-mono text-sm text-ink">
                 {selectedImage + 1} / {images.length}
               </div>
             )}

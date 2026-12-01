@@ -1,51 +1,86 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { Layout } from "@/components/Layout/Layout";
 import ContactForm from "@/components/contact-form";
+import { T } from "@/lib/v4/i18n";
+import { CONTACT } from "@/lib/v4/site";
+
+const DESCRIPTION =
+  "Contact Deni Sugiarto, full stack web developer: WhatsApp, email, LinkedIn, GitHub, or the contact form.";
 
 export const metadata: Metadata = {
-  title: "Contact | Deni Sugiarto - Frontend Developer",
-  description:
-    "Get in touch with me for your next project. I'm available for frontend development, web applications, and technical consulting.",
-  keywords:
-    "contact, hire frontend developer, web development services, React developer, Next.js developer",
+  title: "Contact",
+  description: DESCRIPTION,
+  alternates: { canonical: "/contact" },
   openGraph: {
-    title: "Contact | Deni Sugiarto - Frontend Developer",
-    description:
-      "Get in touch with me for your next project. I'm available for frontend development, web applications, and technical consulting.",
-    url: "https://denisugiarto.my.id/contact",
+    title: "Contact — Deni Sugiarto",
+    description: DESCRIPTION,
+    url: "/contact",
     type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Contact | Deni Sugiarto - Frontend Developer",
-    description:
-      "Get in touch with me for your next project. I'm available for frontend development, web applications, and technical consulting.",
-  },
+  twitter: { card: "summary_large_image", title: "Contact — Deni Sugiarto", description: DESCRIPTION },
 };
 
 export default function ContactPage() {
   return (
     <Layout activeNavbar="Contact">
-      <div className="min-h-screen">
-        <section className="py-24 lg:py-32">
-          <div className="container">
-            <div className="mx-auto max-w-4xl">
-              <div className="mb-16">
-                <h1 className="mb-8 inline-block border-b-8 border-foreground pb-2 text-5xl font-black uppercase leading-none tracking-tight text-foreground md:text-7xl lg:text-8xl">
-                  GET IN TOUCH
-                </h1>
-                <p className="max-w-2xl border-4 border-primary bg-secondary p-6 text-xl font-bold leading-relaxed text-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))]">
-                  READY TO BRING YOUR IDEAS TO LIFE? SEND ME A MESSAGE AND
-                  I&apos;LL GET BACK TO YOU WITHIN 24 HOURS.
-                </p>
-              </div>
-
-              <div className="border-4 border-foreground bg-card p-6 shadow-[4px_4px_0px_0px_hsl(var(--foreground))] md:p-12">
-                <ContactForm />
-              </div>
+      <div className="v4-page pad" style={{ paddingBottom: 64 }}>
+        <div className="contact" style={{ minHeight: "auto", alignItems: "start" }}>
+          <div>
+            <div className="label">
+              <T en="Contact" id="Kontak" />
+            </div>
+            <h1>
+              <T
+                en={
+                  <>
+                    Let&apos;s build
+                    <br />
+                    <span style={{ color: "var(--hot)" }}>something.</span>
+                  </>
+                }
+                id={
+                  <>
+                    Ayo bangun
+                    <br />
+                    <span style={{ color: "var(--hot)" }}>sesuatu.</span>
+                  </>
+                }
+              />
+            </h1>
+            <p className="lede">
+              <T
+                en="Have a project, or hiring for a remote role? Send me a message."
+                id="Punya proyek, atau sedang mencari developer remote? Kirim pesan saja."
+              />
+            </p>
+            <div className="contact-ctas">
+              <a className="btn btn-hot" href={CONTACT.whatsapp} target="_blank" rel="noopener">
+                <T en="Project? Chat on WhatsApp" id="Proyek? Chat WhatsApp" />
+              </a>
+              <a className="btn btn-line" href={CONTACT.mailto}>
+                {CONTACT.email}
+              </a>
+            </div>
+            <div className="socials">
+              <a className="glass" href={CONTACT.linkedin} target="_blank" rel="noopener">
+                LinkedIn ↗
+              </a>
+              <a className="glass" href={CONTACT.github} target="_blank" rel="noopener">
+                GitHub ↗
+              </a>
+              <a className="glass" href={CONTACT.cv}>
+                <T en="Hiring? CV (PDF)" id="Merekrut? CV (PDF)" />
+              </a>
             </div>
           </div>
-        </section>
+          <div className="card4">
+            <h2>
+              <T en="Or use the form" id="Atau pakai formulir" />
+            </h2>
+            <ContactForm />
+          </div>
+        </div>
       </div>
     </Layout>
   );

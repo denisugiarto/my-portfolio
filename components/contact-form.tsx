@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ContactFormData } from "@/services/contact";
 import { cn } from "@/lib/utils";
 import { Loader2, Send, CheckCircle } from "lucide-react";
-import { Button } from "./ui/button";
 import { sendGAEvent } from "@next/third-parties/google";
 
 interface FormErrors {
@@ -112,22 +111,18 @@ export default function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="border-4 border-foreground bg-success p-8 py-12 shadow-[8px_8px_0px_0px_hsl(var(--foreground))]">
-        <CheckCircle className="mx-auto mb-6 h-24 w-24 stroke-[3] text-success-foreground" />
-        <h3 className="mb-6 text-center text-3xl font-black uppercase tracking-tight text-success-foreground md:text-5xl">
-          MESSAGE SENT!
+      <div className="rounded-[20px] bg-ink p-8 py-12 text-paper-2" role="status">
+        <CheckCircle className="mx-auto mb-6 h-14 w-14 text-[#7CFFB2]" />
+        <h3 className="mb-4 text-center font-display text-4xl font-extrabold tracking-tight">
+          Message sent.
         </h3>
-        <p className="mx-auto mb-10 max-w-lg border-2 border-foreground bg-background/20 p-4 text-center text-xl font-bold leading-relaxed text-success-foreground">
-          THANK YOU FOR REACHING OUT. I&apos;LL GET BACK TO YOU WITHIN 24 HOURS.
+        <p className="mx-auto mb-8 max-w-lg text-center text-lg text-[#C4C4BE]">
+          Thank you for reaching out. I&apos;ll get back to you soon.
         </p>
         <div className="flex justify-center">
-          <Button
-            size="lg"
-            onClick={resetForm}
-            className="border-4 border-foreground bg-background px-8 py-6 text-xl font-black uppercase text-foreground shadow-[6px_6px_0px_0px_hsl(var(--foreground))] transition-none hover:-translate-x-1 hover:-translate-y-1 hover:bg-background hover:text-foreground hover:shadow-[10px_10px_0px_0px_hsl(var(--foreground))]"
-          >
-            SEND ANOTHER MESSAGE
-          </Button>
+          <button type="button" onClick={resetForm} className="btn btn-hot">
+            Send another message
+          </button>
         </div>
       </div>
     );
@@ -137,8 +132,8 @@ export default function ContactForm() {
     <div className="mx-auto w-full">
       <form onSubmit={handleSubmit} className="space-y-6 md:space-y-8">
         {errors.general && (
-          <div className="border-4 border-foreground bg-destructive p-3 shadow-[4px_4px_0px_0px_hsl(var(--foreground))] md:p-4">
-            <p className="text-base font-black uppercase tracking-wider text-destructive-foreground md:text-lg">
+          <div className="rounded-2xl bg-destructive p-3 md:p-4" role="alert">
+            <p className="text-base font-semibold text-destructive-foreground">
               {errors.general}
             </p>
           </div>
@@ -148,9 +143,9 @@ export default function ContactForm() {
           <div className="flex flex-col">
             <label
               htmlFor="name"
-              className="mb-2 text-sm font-black uppercase tracking-widest text-foreground md:mb-3 md:text-base"
+              className="mb-2 font-mono text-[13px] font-medium text-mute"
             >
-              FULL NAME *
+              Full name *
             </label>
             <input
               type="text"
@@ -160,18 +155,18 @@ export default function ContactForm() {
               onChange={handleInputChange}
               autoComplete="name"
               className={cn(
-                "w-full rounded-none border-[3px] bg-background px-3 py-3 text-base font-bold text-foreground transition-none md:border-4 md:px-4 md:py-4 md:text-lg",
-                "placeholder:font-bold placeholder:text-muted-foreground",
-                "focus:translate-x-1 focus:translate-y-1 focus:outline-none",
+                "min-h-[48px] w-full rounded-2xl border bg-paper-2 px-4 py-3 text-base text-foreground",
+                "placeholder:text-[#6E6E68]",
+                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
                 errors.name
-                  ? "border-destructive shadow-[4px_4px_0px_0px_hsl(var(--destructive))] focus:shadow-none"
-                  : "border-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))] hover:shadow-[6px_6px_0px_0px_hsl(var(--foreground))] focus:shadow-none",
+                  ? "border-destructive"
+                  : "border-[rgba(17,17,17,.2)]",
               )}
-              placeholder="YOUR FULL NAME"
+              placeholder="Your name"
             />
             {errors.name && (
-              <div className="mt-3 inline-block border-2 border-foreground bg-destructive px-2 py-1">
-                <p className="text-sm font-black uppercase text-destructive-foreground">
+              <div className="mt-2">
+                <p className="text-sm font-medium text-destructive">
                   {errors.name}
                 </p>
               </div>
@@ -181,9 +176,9 @@ export default function ContactForm() {
           <div className="flex flex-col">
             <label
               htmlFor="email"
-              className="mb-2 text-sm font-black uppercase tracking-widest text-foreground md:mb-3 md:text-base"
+              className="mb-2 font-mono text-[13px] font-medium text-mute"
             >
-              EMAIL ADDRESS *
+              Email *
             </label>
             <input
               type="email"
@@ -194,18 +189,18 @@ export default function ContactForm() {
               inputMode="email"
               autoComplete="email"
               className={cn(
-                "w-full rounded-none border-[3px] bg-background px-3 py-3 text-base font-bold text-foreground transition-none md:border-4 md:px-4 md:py-4 md:text-lg",
-                "placeholder:font-bold placeholder:text-muted-foreground",
-                "focus:translate-x-1 focus:translate-y-1 focus:outline-none",
+                "min-h-[48px] w-full rounded-2xl border bg-paper-2 px-4 py-3 text-base text-foreground",
+                "placeholder:text-[#6E6E68]",
+                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
                 errors.email
-                  ? "border-destructive shadow-[4px_4px_0px_0px_hsl(var(--destructive))] focus:shadow-none"
-                  : "border-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))] hover:shadow-[6px_6px_0px_0px_hsl(var(--foreground))] focus:shadow-none",
+                  ? "border-destructive"
+                  : "border-[rgba(17,17,17,.2)]",
               )}
-              placeholder="YOUR@EMAIL.COM"
+              placeholder="you@example.com"
             />
             {errors.email && (
-              <div className="mt-3 inline-block border-2 border-foreground bg-destructive px-2 py-1">
-                <p className="text-sm font-black uppercase text-destructive-foreground">
+              <div className="mt-2">
+                <p className="text-sm font-medium text-destructive">
                   {errors.email}
                 </p>
               </div>
@@ -216,9 +211,9 @@ export default function ContactForm() {
         <div className="flex flex-col">
           <label
             htmlFor="message"
-            className="mb-2 text-sm font-black uppercase tracking-widest text-foreground md:mb-3 md:text-base"
+            className="mb-2 font-mono text-[13px] font-medium text-mute"
           >
-            YOUR MESSAGE *
+            Message *
           </label>
           <textarea
             id="message"
@@ -227,46 +222,45 @@ export default function ContactForm() {
             value={formData.message}
             onChange={handleInputChange}
             className={cn(
-              "w-full rounded-none border-[3px] bg-background px-3 py-3 text-base font-bold text-foreground transition-none md:border-4 md:px-4 md:py-4 md:text-lg",
-              "resize-y placeholder:font-bold placeholder:text-muted-foreground",
-              "focus:translate-x-1 focus:translate-y-1 focus:outline-none",
+              "min-h-[48px] w-full rounded-2xl border bg-paper-2 px-4 py-3 text-base text-foreground",
+              "resize-y placeholder:text-[#6E6E68]",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot",
               errors.message
-                ? "border-destructive shadow-[4px_4px_0px_0px_hsl(var(--destructive))] focus:shadow-none"
-                : "border-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))] hover:shadow-[6px_6px_0px_0px_hsl(var(--foreground))] focus:shadow-none",
+                ? "border-destructive"
+                : "border-[rgba(17,17,17,.2)]",
             )}
-            placeholder="TELL ME ABOUT YOUR PROJECT, QUESTIONS, OR HOW I CAN HELP YOU..."
+            placeholder="Tell me about your project or role"
           />
           {errors.message && (
-            <div className="mt-3 inline-block border-2 border-foreground bg-destructive px-2 py-1">
-              <p className="text-sm font-black uppercase text-destructive-foreground">
+            <div className="mt-2">
+              <p className="text-sm font-medium text-destructive">
                 {errors.message}
               </p>
             </div>
           )}
-          <div className="mt-4 inline-block border-2 border-foreground bg-muted px-2 py-1 text-sm font-black uppercase">
-            {formData.message.length}/2000 CHARACTERS
+          <div className="mt-2 font-mono text-xs text-mute">
+            {formData.message.length}/2000 characters
           </div>
         </div>
 
         <div className="flex pt-2 md:justify-end md:pt-4">
-          <Button
+          <button
             type="submit"
             disabled={status === "submitting"}
-            size="lg"
-            className="w-full"
+            className="btn btn-hot w-full justify-center md:w-auto"
           >
             {status === "submitting" ? (
               <>
-                <Loader2 className="h-6 w-6 animate-spin stroke-[3]" />
-                SENDING...
+                <Loader2 className="h-5 w-5 animate-spin" />
+                Sending…
               </>
             ) : (
               <>
-                <Send className="mr-2 h-6 w-6 stroke-[3]" />
-                SEND MESSAGE
+                <Send className="h-5 w-5" />
+                Send message
               </>
             )}
-          </Button>
+          </button>
         </div>
       </form>
     </div>

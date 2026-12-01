@@ -1,22 +1,40 @@
 import Link from "next/link";
 import { Layout } from "@/components/Layout/Layout";
+import { T } from "@/lib/v4/i18n";
 
 export default function NotFound() {
   return (
-    <Layout activeNavbar="Home">
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-6xl font-bold text-gray-900 dark:text-white">
-            404
-          </h1>
-          <p className="mt-4 text-xl text-gray-600 dark:text-gray-400">
-            Sorry, the page you are looking for could not be found.
-          </p>
-          <Link
-            href="/"
-            className="mt-6 inline-block rounded-none bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-          >
-            Go back home
+    <Layout>
+      <div className="v4-page pad" style={{ paddingBottom: 96 }}>
+        <div className="label">404</div>
+        <h1>
+          <T
+            en={
+              <>
+                Page <span className="soft">not</span>{" "}
+                <span className="hot">found.</span>
+              </>
+            }
+            id={
+              <>
+                Halaman <span className="soft">tidak</span>{" "}
+                <span className="hot">ada.</span>
+              </>
+            }
+          />
+        </h1>
+        <p className="lede">
+          <T
+            en="Sorry, the page you are looking for could not be found."
+            id="Maaf, halaman yang Anda cari tidak ditemukan."
+          />
+        </p>
+        <div className="contact-ctas">
+          <Link className="btn btn-hot" href="/">
+            <T en="Go back home" id="Kembali ke beranda" />
+          </Link>
+          <Link className="btn btn-line" href="/blog">
+            Blog
           </Link>
         </div>
       </div>
