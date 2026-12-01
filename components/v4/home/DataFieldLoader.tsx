@@ -44,7 +44,11 @@ export default function DataFieldLoader() {
     fieldState.reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Static first frame: request its image only after `load`, so it never competes with the
     // headline (LCP). The 3D itself starts later still (idle after load), on top of it.
-    const showPoster = () => document.querySelector(".gl-poster")?.classList.add("on");
+    // After `load` AND after the next paint (rAF + task), so it is never ahead of the headline.
+    const showPoster = () =>
+      requestAnimationFrame(() =>
+        setTimeout(() => document.querySelector(".gl-poster")?.classList.add("on"), 0),
+      );
     if (document.readyState === "complete") showPoster();
     else addEventListener("load", showPoster, { once: true });
     const w = window as Window & {

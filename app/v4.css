@@ -1732,17 +1732,27 @@ body {
   .v4-blog .featured .viz {
     min-height: 200px;
   }
+  /* Phone: caption, number and bars stacked in normal flow (the caption may wrap). */
+  .v4-blog .featured .viz.has-stat {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 28px;
+  }
+  .v4-blog .featured .viz.has-stat .cap {
+    position: static;
+    align-self: flex-start;
+  }
+  .v4-blog .featured .viz .stat {
+    padding-top: 0;
+  }
   .v4-blog .featured .viz .stat .big {
+    position: static;
     font-size: 40px;
-    top: 4px;
-    left: 0;
-    right: auto;
+    margin-bottom: 14px;
   }
   .v4-blog .featured .viz .bars {
     height: 120px;
-  }
-  .v4-blog .featured .viz .stat {
-    padding-top: 64px;
   }
   .v4-blog .featured .txt {
     padding: 28px 40px 40px;
