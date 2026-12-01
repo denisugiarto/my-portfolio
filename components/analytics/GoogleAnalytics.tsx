@@ -1,7 +1,13 @@
 "use client";
 
-import { GoogleAnalytics } from "@next/third-parties/google";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+
+// Loaded only when GA is about to start, so its code is not part of the first-paint bundle.
+const GoogleAnalytics = dynamic(
+  () => import("@next/third-parties/google").then((m) => m.GoogleAnalytics),
+  { ssr: false },
+);
 
 interface GoogleAnalyticsComponentProps {
   measurementId: string;

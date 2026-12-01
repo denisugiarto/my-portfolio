@@ -29,19 +29,24 @@ function canRun3D() {
 }
 
 /**
- * Mounts the 3D field only after the page has loaded AND either the visitor shows intent
- * (pointer, touch, wheel, scroll, key) or the page has been idle for a while. Parsing
- * three.js + compiling shaders is a ~0.5 s main-thread task on mid-range phones, so it
- * must never compete with LCP or with the first interactions.
+ * Mounts the 3D field after `load` as soon as the browser is idle (at most ~2 s later),
+ * or on the visitor's first interaction, whichever comes first. A visitor who just
+ * watches still sees the field move. Until then (and when WebGL is unavailable) the
+ * static poster of the first 3D frame is shown, so the hand-over has no visual jump.
  */
 const INTENT = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
-const IDLE_FALLBACK_MS = 6000;
+const IDLE_TIMEOUT_MS = 2000;
 
 export default function DataFieldLoader() {
   const [go, setGo] = useState(false);
   useEffect(() => {
     fieldState.mobile = innerWidth < 900;
     fieldState.reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Static first frame: request its image only after `load`, so it never competes with the
+    // headline (LCP). The 3D itself starts later still (idle after load), on top of it.
+    const showPoster = () => document.querySelector(".gl-poster")?.classList.add("on");
+    if (document.readyState === "complete") showPoster();
+    else addEventListener("load", showPoster, { once: true });
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
@@ -49,33 +54,30 @@ export default function DataFieldLoader() {
     let done = false;
     let idleId = 0;
     let timer = 0;
-    const start = () => {
-      if (done) return;
-      done = true;
-      cleanupListeners();
-      const run = () => {
-        if (canRun3D()) setGo(true);
-      };
-      if (w.requestIdleCallback) idleId = w.requestIdleCallback(run, { timeout: 1200 });
-      else timer = window.setTimeout(run, 50);
-    };
-    const cleanupListeners = () => {
+    const cleanup = () => {
       INTENT.forEach((e) => removeEventListener(e, start));
-      clearTimeout(fallback);
-    };
-    let fallback = 0;
-    const armed = () => {
-      INTENT.forEach((e) => addEventListener(e, start, { passive: true, once: true }));
-      fallback = window.setTimeout(start, IDLE_FALLBACK_MS);
-    };
-    if (document.readyState === "complete") armed();
-    else addEventListener("load", armed, { once: true });
-    return () => {
-      done = true;
-      removeEventListener("load", armed);
-      cleanupListeners();
+      removeEventListener("load", onLoad);
       if (idleId && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
       clearTimeout(timer);
+    };
+    function start() {
+      if (done) return;
+      done = true;
+      cleanup();
+      if (canRun3D()) setGo(true);
+    }
+    function onLoad() {
+      // Safari has no requestIdleCallback: fall back to a short timeout.
+      if (w.requestIdleCallback) idleId = w.requestIdleCallback(start, { timeout: IDLE_TIMEOUT_MS });
+      else timer = window.setTimeout(start, 300);
+    }
+    INTENT.forEach((e) => addEventListener(e, start, { passive: true, once: true }));
+    if (document.readyState === "complete") onLoad();
+    else addEventListener("load", onLoad, { once: true });
+    return () => {
+      done = true;
+      removeEventListener("load", showPoster);
+      cleanup();
     };
   }, []);
   return go ? <DataField /> : null;

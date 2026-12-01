@@ -32,6 +32,13 @@ export interface BlogCategory {
   icon?: string;
 }
 
+export interface HeroStat {
+  before?: number;
+  after?: number;
+  unit?: string;
+  label?: string;
+}
+
 export interface BlogPost {
   _id: string;
   title: string;
@@ -45,6 +52,8 @@ export interface BlogPost {
   readTime?: number;
   published: boolean;
   featured: boolean;
+  /** Optional measured result for the featured card chart (before → after). */
+  heroStat?: HeroStat | null;
   seo?: {
     metaTitle?: string;
     metaDescription?: string;

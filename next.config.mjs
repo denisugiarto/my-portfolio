@@ -37,6 +37,15 @@ const nextConfig = withBundleAnalyzerConfig(
     },
     compress: true,
     poweredByHeader: false,
+    // Self-hosted font subsets (public/fonts): long cache; rename the file when it changes.
+    async headers() {
+      return [
+        {
+          source: "/fonts/:file*",
+          headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+        },
+      ];
+    },
     // Optimize bundle splitting
     experimental: {
       optimizePackageImports: [

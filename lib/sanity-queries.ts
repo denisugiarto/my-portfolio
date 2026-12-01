@@ -61,6 +61,7 @@ export async function getBlogPosts(limit?: number): Promise<BlogPost[]> {
       readTime,
       published,
       featured,
+      heroStat,
       seo
     }`;
 

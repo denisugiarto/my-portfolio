@@ -115,12 +115,15 @@
     @apply flex flex-col pb-16 lg:pt-8;
   }
 
-  .title-section {
-    @apply mb-8 inline-block border-b-4 border-foreground pb-2 font-title text-4xl font-extrabold uppercase tracking-tight text-foreground;
-  }
-
   .container {
     @apply mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8;
+  }
+}
+
+@layer components {
+  /* Pre-v4 helpers: in the components layer so Tailwind drops them when unused. */
+  .title-section {
+    @apply mb-8 inline-block border-b-4 border-foreground pb-2 font-title text-4xl font-extrabold uppercase tracking-tight text-foreground;
   }
 
   /* Core UI overwrites for Brutalism */
@@ -135,9 +138,6 @@
   .tag {
     @apply mb-2 mr-2 inline-block border-2 border-foreground bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground;
   }
-}
-
-@layer components {
   /* Override old fonts if they are used elsewhere */
   .geist-font {
     font-family: var(--font-bricolage), sans-serif;

@@ -143,10 +143,12 @@ function init(canvas: HTMLCanvasElement): Cleanup | undefined {
     const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
     return x - Math.floor(x);
   };
-  function corrupt() {
+  // `seed` 0 on first load: the same broken pattern every visit, so the 3D's first frame
+  // matches the static poster (public/img/v4/field-*.webp). Re-corrupting stays random.
+  function corrupt(seed = performance.now() % 97) {
     brokenTotal = 0;
     for (let i = 0; i < N; i++) {
-      broken[i] = rnd(i * 3.7 + (performance.now() % 97)) < 0.34 ? 1 : 0;
+      broken[i] = rnd(i * 3.7 + seed) < 0.34 ? 1 : 0;
       brokenTotal += broken[i];
     }
     fieldApi.setFixed(0);
@@ -278,13 +280,20 @@ function init(canvas: HTMLCanvasElement): Cleanup | undefined {
 
   // If the visitor already ran the cleanup before the 3D loaded, start clean.
   const alreadyClean = fieldState.fixedRatio >= 1;
-  corrupt();
+  corrupt(0);
   if (alreadyClean) {
     broken.fill(0);
     fixedCount = brokenTotal;
     fieldApi.setFixed(1);
     setTargets();
   }
+  // Start settled (no grow-in): the first frame is identical to the static poster that was
+  // on screen until now, so the hand-over from image to WebGL has no visual jump.
+  P.set(T);
+  Sc.set(TS);
+  R.set(TR);
+  Col.set(TC);
+  G.c = [...G.t];
   let lastP = -1,
     lastHi = -2;
 

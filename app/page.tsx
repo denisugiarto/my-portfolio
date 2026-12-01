@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const HOT = { color: "var(--hot)" } as const;
+// Orange text on the light paper background: the darker accent ink (AA).
+const HOT = { color: "var(--accent-ink)" } as const;
 const CODE = { color: "#7CFFB2" } as const;
 
 const JOBS = [
@@ -198,6 +199,8 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: jsonLd(PERSON_JSONLD) }}
       />
       <SkipLink />
+      {/* Static first frame of the 3D field: shown until WebGL takes over, or instead of it. */}
+      <div className="gl-poster" aria-hidden="true" />
       <DataFieldLoader />
 
       <SiteHeader home />

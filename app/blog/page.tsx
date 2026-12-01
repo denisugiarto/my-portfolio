@@ -5,7 +5,7 @@ import SkipLink from "@/components/v4/SkipLink";
 import BlogIndex from "@/components/v4/blog/BlogIndex";
 import { urlFor } from "@/lib/sanity";
 import { getBlogCategories, getBlogPosts } from "@/lib/sanity-queries";
-import { excerptOf, readingMinutes, type PostCard } from "@/lib/v4/blog";
+import { excerptOf, normalizeHeroStat, readingMinutes, type PostCard } from "@/lib/v4/blog";
 import { T } from "@/lib/v4/i18n";
 
 const DESCRIPTION =
@@ -54,6 +54,7 @@ export default async function BlogPage() {
       minutes: readingMinutes(p),
       featured: !!p.featured,
       cover: p.coverImage ? urlFor(p.coverImage).width(1200).height(800).fit("crop").url() : null,
+      heroStat: normalizeHeroStat(p.heroStat),
     }));
 
   // Topic filters = Sanity categories that have at least one published post.

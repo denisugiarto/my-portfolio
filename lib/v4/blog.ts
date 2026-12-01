@@ -1,4 +1,4 @@
-import type { BlogPost } from "@/lib/sanity";
+import type { BlogPost, HeroStat } from "@/lib/sanity";
 
 /** Lightweight post shape sent to the client-side blog index (no markdown body). */
 export type PostCard = {
@@ -12,7 +12,35 @@ export type PostCard = {
   minutes: number;
   featured: boolean;
   cover: string | null;
+  /** Only set when Sanity has both numbers; drives the before → after chart. */
+  heroStat: { before: number; after: number; unit: string; label: string } | null;
 };
+
+/** Keep a hero stat only when both numbers are real values from Sanity. */
+export function normalizeHeroStat(h?: HeroStat | null): PostCard["heroStat"] {
+  if (!h || typeof h.before !== "number" || typeof h.after !== "number") return null;
+  if (!Number.isFinite(h.before) || !Number.isFinite(h.after) || h.before < 0 || h.after < 0) return null;
+  if (h.before === 0 && h.after === 0) return null;
+  return { before: h.before, after: h.after, unit: h.unit?.trim() || "", label: h.label?.trim() || "" };
+}
+
+/**
+ * Category -> stack layer band (same colours as the home "Stack" layers / 3D data field).
+ * 0 Interface, 1 API, 2 Data, 3 Quality & delivery (default).
+ */
+export const LAYER_BANDS = ["#F4F3EF", "#1A1A1A", "#FF4A1C", "#A9A9A3"] as const;
+const LAYER_BY_SLUG: Record<string, number> = {
+  "frontend-development": 0,
+  "web-development": 0,
+  "backend-and-apis": 1,
+  "system-design": 1,
+  data: 2,
+  database: 2,
+  "data-engineering": 2,
+};
+export function layerFor(categorySlug?: string | null) {
+  return LAYER_BY_SLUG[categorySlug || ""] ?? 3;
+}
 
 export type Heading = { id: string; text: string; level: 2 | 3 };
 

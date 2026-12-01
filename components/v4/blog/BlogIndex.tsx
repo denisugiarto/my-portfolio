@@ -2,15 +2,84 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import type React from "react";
 import { useMemo, useRef, useState } from "react";
 import type { PostCard } from "@/lib/v4/blog";
-import { formatDate } from "@/lib/v4/blog";
+import { formatDate, LAYER_BANDS, layerFor } from "@/lib/v4/blog";
 import { T } from "@/lib/v4/i18n";
 import { useLang } from "@/lib/v4/use-lang";
 
 type Category = { id: string; name: string };
 
-const BARS = [92, 84, 76, 60, 38, 22, 10];
+/** Small deterministic PRNG so the static pattern is stable per post (SSR == client). */
+function seeded(str: string) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+const COLS = 16;
+const ROWS = 9;
+
+/** Static 2D version of the hero data field: clean dark blocks, one band in the category's layer colour. */
+function FieldPattern({ seed, band }: { seed: string; band: number }) {
+  const rnd = seeded(seed);
+  const colour = LAYER_BANDS[band];
+  const bandTop = 3 + Math.floor(rnd() * 3); // rows 3..5
+  const cells: React.ReactElement[] = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const v = rnd();
+      const inBand = r >= bandTop && r < bandTop + 2;
+      const fill = inBand ? (v < 0.86 ? colour : "#262626") : v < 0.05 ? colour : "#262626";
+      const lift = inBand ? 0 : (v - 0.5) * 3;
+      cells.push(
+        <rect
+          key={`${r}-${c}`}
+          x={c * 10 + 1}
+          y={r * 10 + 1 + lift}
+          width={8}
+          height={8}
+          rx={1.5}
+          fill={fill}
+          stroke={inBand && band === 1 && fill === colour ? "#5a5a56" : undefined}
+          strokeWidth={inBand && band === 1 && fill === colour ? 0.6 : undefined}
+        />,
+      );
+    }
+  }
+  return (
+    <svg className="field" viewBox={`0 0 ${COLS * 10} ${ROWS * 10}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      {cells}
+    </svg>
+  );
+}
+
+function StatChart({ stat }: { stat: NonNullable<PostCard["heroStat"]> }) {
+  const max = Math.max(stat.before, stat.after) || 1;
+  const fmt = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}${stat.unit ? ` ${stat.unit}` : ""}`;
+  return (
+    <div className="stat">
+      <span className="big">
+        {stat.before} → {fmt(stat.after)}
+      </span>
+      <div className="bars">
+        <span className="bar">
+          <i style={{ height: `${(stat.before / max) * 100}%` }} />
+          <small>{fmt(stat.before)}</small>
+        </span>
+        <span className="bar after">
+          <i className="hot" style={{ height: `${Math.max(2, (stat.after / max) * 100)}%` }} />
+          <small>{fmt(stat.after)}</small>
+        </span>
+      </div>
+    </div>
+  );
+}
 
 function matches(p: PostCard, cat: string, term: string) {
   if (cat !== "all" && p.category?.id !== cat) return false;
@@ -100,14 +169,15 @@ export default function BlogIndex({
               />
             </div>
           ) : (
-            <div className="viz" aria-hidden="true">
+            <div className={featured.heroStat ? "viz has-stat" : "viz has-field"}>
+              {!featured.heroStat && (
+                <FieldPattern seed={featured.slug} band={layerFor(featured.category?.slug)} />
+              )}
               <span className="cap">
                 {featured.category?.name || "Blog"} · {formatDate(featured.publishedAt, lang)}
+                {featured.heroStat?.label ? ` · ${featured.heroStat.label}` : ""}
               </span>
-              <span className="big">{featured.minutes} min</span>
-              {BARS.map((h, i) => (
-                <i key={i} className={i === BARS.length - 1 ? "hot" : undefined} style={{ height: `${h}%` }} />
-              ))}
+              {featured.heroStat && <StatChart stat={featured.heroStat} />}
             </div>
           )}
           <div className="txt">

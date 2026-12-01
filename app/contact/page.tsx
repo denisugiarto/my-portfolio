@@ -36,14 +36,14 @@ export default function ContactPage() {
                   <>
                     Let&apos;s build
                     <br />
-                    <span style={{ color: "var(--hot)" }}>something.</span>
+                    <span style={{ color: "var(--accent-ink)" }}>something.</span>
                   </>
                 }
                 id={
                   <>
                     Ayo bangun
                     <br />
-                    <span style={{ color: "var(--hot)" }}>sesuatu.</span>
+                    <span style={{ color: "var(--accent-ink)" }}>sesuatu.</span>
                   </>
                 }
               />

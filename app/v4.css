@@ -12,6 +12,8 @@ body {
   --ink-2: #2a2a2a;
   --mute: #62625d;
   --hot: #ff4a1c;
+  /* Orange text on light surfaces (paper/paper-2): ~4.6:1 on #E9E7E1. --hot stays for fills, dots, 3D and text on dark. */
+  --accent-ink: #b83a0e;
   --ok: #178a45;
   --display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
   --sans: var(--font-geist), "Geist", system-ui, sans-serif;
@@ -87,6 +89,36 @@ body {
 }
 .v4 #gl.ready {
   opacity: 1;
+}
+/* Poster = the 3D field's first frame (tools/poster.cjs). The scene uses a fixed vertical FOV,
+   so pixel positions scale with viewport height and stay centred: size by height, centre it.
+   The image is requested only once JS adds .on (after `load`), so it is not on the
+   critical path of the headline (LCP); it fades in, then hands over to the identical canvas. */
+.v4 .gl-poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+  background: center top / auto 100% no-repeat;
+}
+.v4 .gl-poster.on {
+  opacity: 1;
+  background-image: url("/img/v4/field-desktop.v1.webp");
+}
+@media (max-width: 899.98px) {
+  .v4 .gl-poster.on {
+    background-image: url("/img/v4/field-mobile.v1.webp");
+  }
+}
+/* Hide only after the canvas has fully faded in on top of an identical image. */
+.v4:has(#gl.ready) .gl-poster {
+  opacity: 0;
+  transition: opacity 0s 0.85s;
 }
 .v4 main,
 .v4 footer {
@@ -304,7 +336,7 @@ body {
   letter-spacing: -0.04em;
 }
 .v4-home h1 .hot {
-  color: var(--hot);
+  color: var(--accent-ink);
 }
 .v4-home .role {
   font: 800 clamp(22px, 2.3vw, 32px) / 1.15 var(--display);
@@ -314,7 +346,7 @@ body {
 }
 .v4-home .role em {
   font-style: normal;
-  color: var(--hot);
+  color: var(--accent-ink);
 }
 .v4-home .hero-foot {
   display: flex;
@@ -635,7 +667,7 @@ body {
 .v4 .row:hover h3,
 .v4 .row:focus-visible h3 {
   transform: translateX(14px);
-  color: var(--hot);
+  color: var(--hot); /* rows sit on the dark ink band */
 }
 .v4 .row .desc {
   grid-column: 2;
@@ -913,7 +945,7 @@ body {
   letter-spacing: -0.04em;
 }
 .v4-blog h1 .hot {
-  color: var(--hot);
+  color: var(--accent-ink);
 }
 .v4-blog .blog-hero {
   padding-top: 150px;
@@ -1017,28 +1049,68 @@ body {
   gap: 10px;
   padding: 34px;
 }
-.v4-blog .featured .viz i {
-  flex: 1;
-  border-radius: 6px 6px 0 0;
-  background: #333;
-  transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.v4-blog .featured .viz i.hot {
-  background: var(--hot);
+/* No heroStat: static 2D data-field pattern (category layer band). */
+.v4-blog .featured .viz .field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .v4-blog .featured .viz .cap {
   position: absolute;
   left: 34px;
   top: 30px;
+  z-index: 1;
   font: 500 13px var(--mono);
-  color: #a8a8a2;
+  color: #c4c4be;
+  background: rgba(21, 21, 21, 0.82);
+  padding: 4px 8px;
+  border-radius: 6px;
 }
-.v4-blog .featured .viz .big {
+/* heroStat: real before -> after chart. */
+.v4-blog .featured .viz .stat {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 56px;
+}
+.v4-blog .featured .viz .stat .big {
   position: absolute;
-  right: 34px;
-  top: 22px;
-  font: 800 64px/1 var(--display);
+  right: 0;
+  top: -8px;
+  font: 800 56px/1 var(--display);
   letter-spacing: -0.04em;
+  color: var(--paper-2);
+}
+.v4-blog .featured .viz .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  height: 200px;
+}
+.v4-blog .featured .viz .bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.v4-blog .featured .viz .bar i {
+  display: block;
+  border-radius: 6px 6px 0 0;
+  background: #3a3a38;
+  transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.v4-blog .featured .viz .bar i.hot {
+  background: var(--hot);
+}
+.v4-blog .featured .viz .bar small {
+  font: 500 12px var(--mono);
+  color: #c4c4be;
 }
 .v4-blog .featured .viz.cover {
   padding: 0;
@@ -1114,7 +1186,7 @@ body {
 }
 .v4-blog .post a:hover h3,
 .v4-blog .post a:focus-visible h3 {
-  color: var(--hot);
+  color: var(--accent-ink);
   transform: translateX(10px);
 }
 .v4-blog .post p {
@@ -1337,7 +1409,7 @@ body {
   margin: 0 0 8px;
 }
 .v4-blog .art-prose li::marker {
-  color: var(--hot);
+  color: var(--accent-ink);
 }
 .v4-blog .art-prose a {
   text-decoration: underline;
@@ -1512,7 +1584,7 @@ body {
   letter-spacing: -0.04em;
 }
 .v4-page h1 .hot {
-  color: var(--hot);
+  color: var(--accent-ink);
 }
 .v4-page .lede {
   font-size: 19px;
@@ -1540,7 +1612,7 @@ body {
   margin: 0 0 6px;
 }
 .v4 .job-detail li::marker {
-  color: var(--hot);
+  color: var(--accent-ink);
 }
 .v4 .pill-tags {
   display: flex;
@@ -1660,11 +1732,17 @@ body {
   .v4-blog .featured .viz {
     min-height: 200px;
   }
-  .v4-blog .featured .viz .big {
-    font-size: 44px;
-    top: 56px;
-    left: 34px;
+  .v4-blog .featured .viz .stat .big {
+    font-size: 40px;
+    top: 4px;
+    left: 0;
     right: auto;
+  }
+  .v4-blog .featured .viz .bars {
+    height: 120px;
+  }
+  .v4-blog .featured .viz .stat {
+    padding-top: 64px;
   }
   .v4-blog .featured .txt {
     padding: 28px 40px 40px;
@@ -1707,7 +1785,7 @@ body {
   }
   .v4 .row h3,
   .v4-blog .post h3,
-  .v4-blog .featured .viz i {
+  .v4-blog .featured .viz .bar i {
     transition: none;
   }
   .v4 #gl {
