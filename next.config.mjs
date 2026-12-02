@@ -59,7 +59,6 @@ const nextConfig = withBundleAnalyzerConfig(
       optimizePackageImports: [
         "@icons-pack/react-simple-icons",
         "lucide-react",
-        "framer-motion",
       ],
       // Optimize CSS loading
       optimizeCss: true,
