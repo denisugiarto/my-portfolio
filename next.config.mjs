@@ -37,6 +37,14 @@ const nextConfig = withBundleAnalyzerConfig(
     },
     compress: true,
     poweredByHeader: false,
+    // Old standalone pages now live as sections on the home page (owner-approved, design v4).
+    // Hashes match the section ids in app/page.tsx (same ids for EN and ID).
+    async redirects() {
+      return [
+        { source: "/experience", destination: "/#pengalaman", permanent: true },
+        { source: "/contact", destination: "/#kontak", permanent: true },
+      ];
+    },
     // Self-hosted font subsets (public/fonts): long cache; rename the file when it changes.
     async headers() {
       return [
