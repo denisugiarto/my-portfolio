@@ -402,7 +402,7 @@ export default async function HomePage() {
           className="pad"
           id="pengalaman"
           data-mode="away"
-          style={{ paddingTop: "6vh" }}
+          style={{ paddingTop: "6vh", paddingBottom: "14vh" }}
         >
           <div className="exp">
             <div>
@@ -469,7 +469,7 @@ export default async function HomePage() {
         </section>
 
         {/* WORK */}
-        <section className="work pad" id="karya" data-mode="away">
+        <section className="work pad" id="karya" data-mode="away" style={{ paddingTop: "14vh" }}>
           <div className="label">
             04 · <T en="Selected work" id="Hasil kerja terpilih" />
           </div>

@@ -65,9 +65,9 @@ export default async function ProjectsPage() {
       </div>
 
       <section className="work pad" style={{ paddingTop: 48, paddingBottom: 96 }}>
-        <div className="label">
+        <h2 className="label">
           {projects.length} <T en="projects" id="proyek" />
-        </div>
+        </h2>
         <div className="rows" style={{ marginTop: 24 }}>
           {projects.map((p, i) => {
             const year = p.completedAt ? new Date(p.completedAt).getUTCFullYear() : null;
