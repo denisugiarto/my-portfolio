@@ -25,7 +25,7 @@ const NAV: Record<string, NavKey> = {
   Contact: "kontak",
 };
 
-/** Shell for the older routes (/experience, /projects, /contact, 404): v4 header/footer and tokens. */
+/** Shell for /projects, /projects/[slug] and 404: v4 header/footer and tokens. */
 export const Layout = ({ children, activeNavbar }: LayoutProps) => {
   return (
     <div className="v4">
