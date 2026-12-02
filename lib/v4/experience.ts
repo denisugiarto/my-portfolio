@@ -16,8 +16,8 @@ export type JobRow = {
 };
 
 /**
- * Previous hardcoded list, kept as the fallback when Sanity is empty or fails, and as the
- * source of taglines / country labels that the Sanity documents do not have yet.
+ * Fallback when Sanity is empty or fails, and source of taglines / country labels that a
+ * Sanity document does not have yet. Titles, companies and periods follow the CV.
  */
 export const JOBS_FALLBACK: JobRow[] = [
   {
@@ -42,12 +42,22 @@ export const JOBS_FALLBACK: JobRow[] = [
   {
     key: "innovez-one",
     title: "Frontend Web Developer",
-    company: "Innovez One",
+    company: "Innovez One Pte Ltd",
     start: "2023-08",
     end: "2025-04",
     current: false,
     country: "SG",
     tagline: { en: "port management system", id: "sistem manajemen pelabuhan" },
+  },
+  {
+    key: "sinergi-mitra-groserindo",
+    title: "Freelance Frontend Web and Mobile App Developer",
+    company: "PT. Sinergi Mitra Groserindo",
+    start: "2023-01",
+    end: "2023-08",
+    current: false,
+    country: "ID",
+    tagline: { en: "ferry ticketing", id: "tiket kapal" },
   },
   {
     key: "whare-houora",
@@ -58,16 +68,6 @@ export const JOBS_FALLBACK: JobRow[] = [
     current: false,
     country: "NZ",
     tagline: { en: "health & community apps", id: "aplikasi kesehatan & komunitas" },
-  },
-  {
-    key: "sinergi-mitra-groserindo",
-    title: "Freelance Web & Mobile Developer",
-    company: "PT Sinergi Mitra Groserindo",
-    start: "2023-01",
-    end: "2023-08",
-    current: false,
-    country: "ID",
-    tagline: { en: "ferry ticketing", id: "tiket kapal" },
   },
 ];
 

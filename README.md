@@ -78,7 +78,6 @@ Create a `.env.local` file with the following variables:
 # Sanity CMS
 NEXT_PUBLIC_SANITY_PROJECT_ID=your_project_id
 NEXT_PUBLIC_SANITY_DATASET=production
-SANITY_API_TOKEN=your_token_here
 
 # Google Analytics (optional)
 NEXT_PUBLIC_GOOGLE_ANALYTICS=G-XXXXXXXXXX

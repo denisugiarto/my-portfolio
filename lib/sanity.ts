@@ -8,7 +8,7 @@ export const client = createClient({
   useCdn: process.env.NODE_ENV === "production",
   apiVersion: "2024-01-01",
   perspective: "published",
-  token: process.env.SANITY_API_TOKEN, // Optional: only if dataset is private
+  // No token: the dataset is public and the site only reads published content.
 });
 
 const builder = imageUrlBuilder(client);
