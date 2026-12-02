@@ -129,13 +129,6 @@ export interface Project {
   };
 }
 
-export interface ContactMessage {
-  _id?: string;
-  name: string;
-  email: string;
-  message: string;
-}
-
 export interface SEOSettings {
   _id: string;
   pageId: string;

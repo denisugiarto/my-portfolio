@@ -4,7 +4,6 @@ import {
   BlogCategory,
   Project,
   SEOSettings,
-  ContactMessage,
   Experience,
   HeroSection,
   Technology,
@@ -455,26 +454,6 @@ export async function getSEOSettings(
   }`;
 
   return await client.fetch(query, { pageId });
-}
-
-export async function submitContactMessage(
-  message: Omit<ContactMessage, "_id">,
-): Promise<ContactMessage> {
-  return await client.create({
-    _type: "contact",
-    ...message,
-  });
-}
-
-export async function getContactMessages(): Promise<ContactMessage[]> {
-  const query = `*[_type == "contact"] | order(_createdAt desc) {
-    _id,
-    name,
-    email,
-    message
-  }`;
-
-  return await client.fetch(query);
 }
 
 export async function getExperiences(): Promise<Experience[]> {
