@@ -6,71 +6,19 @@ import DataFieldLoader from "@/components/v4/home/DataFieldLoader";
 import HomeController from "@/components/v4/home/HomeController";
 import { T } from "@/lib/v4/i18n";
 import { CONTACT, PERSON_JSONLD, jsonLd } from "@/lib/v4/site";
+import { formatPeriod, getHomeJobs } from "@/lib/v4/experience";
 
 export const metadata: Metadata = {
   title: { absolute: "Deni Sugiarto — Full Stack Web Developer, Indonesia" },
   alternates: { canonical: "/" },
 };
 
+// ISR like the blog index: published Sanity experiences are re-read every hour.
+export const revalidate = 3600;
+
 // Orange text on the light paper background: the darker accent ink (AA).
 const HOT = { color: "var(--accent-ink)" } as const;
 const CODE = { color: "#7CFFB2" } as const;
-
-const JOBS = [
-  {
-    now: true,
-    when: (
-      <>
-        Jun 2026 – <T en="now" id="kini" />
-      </>
-    ),
-    title: "Senior Fullstack Web Developer",
-    co: (
-      <>
-        PT Artavista Karya Teknologi ·{" "}
-        <T en="leading a cross-functional team" id="memimpin tim lintas fungsi" />
-      </>
-    ),
-    where: "ID",
-  },
-  {
-    when: "May 2025 – May 2026",
-    title: "Fullstack Web Developer",
-    co: "EE Solutions · Web3 & healthcare",
-    where: "US",
-  },
-  {
-    when: "Aug 2023 – Apr 2025",
-    title: "Frontend Web Developer",
-    co: (
-      <>
-        Innovez One · <T en="port management system" id="sistem manajemen pelabuhan" />
-      </>
-    ),
-    where: "SG",
-  },
-  {
-    when: "Apr 2022 – Aug 2023",
-    title: "Frontend Web Developer",
-    co: (
-      <>
-        Whare Houora ·{" "}
-        <T en="health & community apps" id="aplikasi kesehatan & komunitas" />
-      </>
-    ),
-    where: "NZ",
-  },
-  {
-    when: "Jan – Aug 2023",
-    title: "Freelance Web & Mobile Developer",
-    co: (
-      <>
-        PT Sinergi Mitra Groserindo · <T en="ferry ticketing" id="tiket kapal" />
-      </>
-    ),
-    where: "ID",
-  },
-];
 
 const WORK = [
   {
@@ -191,7 +139,9 @@ const WORK = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Falls back to the previous hardcoded list when Sanity is empty or unreachable.
+  const { rows: jobs } = await getHomeJobs();
   return (
     <div className="v4 v4-home">
       <script
@@ -485,14 +435,33 @@ export default function HomePage() {
               </p>
             </div>
             <ol className="jobs">
-              {JOBS.map((j, i) => (
-                <li key={i} className={j.now ? "now" : undefined}>
-                  <span className="when">{j.when}</span>
+              {jobs.map((j) => (
+                <li key={j.key} className={j.current ? "now" : undefined}>
+                  <span className="when">
+                    {j.current ? (
+                      <>
+                        {formatPeriod(j.start)} – <T en="now" id="kini" />
+                      </>
+                    ) : (
+                      formatPeriod(j.start, j.end)
+                    )}
+                  </span>
                   <div>
                     <strong>{j.title}</strong>
-                    <span className="co">{j.co}</span>
+                    <span className="co">
+                      {j.company}
+                      {j.tagline &&
+                        (j.tagline.en === j.tagline.id ? (
+                          ` · ${j.tagline.en}`
+                        ) : (
+                          <>
+                            {" · "}
+                            <T en={j.tagline.en} id={j.tagline.id} />
+                          </>
+                        ))}
+                    </span>
                   </div>
-                  <span className="where">{j.where}</span>
+                  <span className="where">{j.country}</span>
                 </li>
               ))}
             </ol>

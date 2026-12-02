@@ -175,6 +175,8 @@ export interface Experience {
   featured: boolean;
   order: number;
   visible: boolean;
+  countryCode?: string;
+  tagline?: { en?: string; id?: string };
 }
 
 export interface HeroSection {
