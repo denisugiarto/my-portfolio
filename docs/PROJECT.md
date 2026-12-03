@@ -564,9 +564,7 @@ All CMS data types are defined as TypeScript interfaces in `lib/sanity.ts`:
 | ------------------------------- | -------- | ---------------------------------------- |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | ✅       | Sanity project ID                        |
 | `NEXT_PUBLIC_SANITY_DATASET`    | ✅       | Sanity dataset name (e.g., `production`) |
-| `SANITY_API_TOKEN`              | ⚠️       | Sanity API token (for write operations)  |
 | `NEXT_PUBLIC_GOOGLE_ANALYTICS`  | ❌       | Google Analytics measurement ID          |
-| `NEXT_PUBLIC_DEV_USERNAME`      | ❌       | dev.to username (blog integration)       |
 | `NEXT_PUBLIC_SITE_URL`          | ❌       | Canonical site URL                       |
 | `ANALYZE`                       | ❌       | Enable bundle analysis (`true`)          |
 | `NODE_ENV`                      | ❌       | Environment mode                         |

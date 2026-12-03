@@ -1,73 +1,91 @@
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
-import { QueryProvider } from "@/components/query-provider";
-import { ThemeProvider } from "@/components/theme-provider";
-import type { Metadata } from "next";
-import { Archivo, Space_Grotesk } from "next/font/google";
+import { LANG_BOOT_SCRIPT } from "@/lib/v4/i18n";
+import { SITE_URL } from "@/lib/v4/site";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./fonts.css";
 import "./globals.css";
+import "./v4.css";
 
-const spaceGrotesk = Space_Grotesk({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  variable: "--font-geist",
   display: "swap",
-  preload: true,
 });
-const archivo = Archivo({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-archivo",
+  variable: "--font-geist-mono",
   display: "swap",
-  preload: true,
+  preload: false,
 });
+
+const TITLE = "Deni Sugiarto — Full Stack Web Developer, Indonesia";
+const DESCRIPTION =
+  "Deni Sugiarto, full stack web developer (React, Next.js, FastAPI, PostgreSQL). 4+ years building web and mobile apps for teams in Singapore, New Zealand and the US.";
+const OG_DESCRIPTION =
+  "I make slow products fast. One analytics dashboard went from 20 s to 2 s. React, Next.js, FastAPI, PostgreSQL.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://denisugiarto.my.id",
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Web Developer: Frontend web developer - Deni Sugiarto",
-    template: "%s | Deni Sugiarto",
+    default: TITLE,
+    template: "%s — Deni Sugiarto",
   },
-  description:
-    "Web Developer magician. Experience developing web apps using Nextjs, ReactJs, and mobile apps using React Native with SCRUM agile development.",
+  description: DESCRIPTION,
   keywords: [
-    "Web developer",
-    "Freelancer",
-    "javascript",
-    "typescript",
-    "Frontend web developer",
-    "Reactjs",
-    "Nextjs",
-    "React Native",
-    "Deni",
     "Deni Sugiarto",
+    "Full stack web developer",
+    "React",
+    "Next.js",
+    "FastAPI",
+    "PostgreSQL",
+    "TypeScript",
+    "Remote developer Indonesia",
   ],
-  authors: [{ name: "Deni Sugiarto" }],
+  authors: [{ name: "Deni Sugiarto", url: SITE_URL }],
   creator: "Deni Sugiarto",
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: process.env.NEXT_PUBLIC_SITE_URL,
+    alternateLocale: ["id_ID"],
+    url: "/",
     siteName: "Deni Sugiarto",
-    title: "Web Developer: Frontend web developer - Deni Sugiarto",
-    description:
-      "Web Developer magician. Experience developing web apps using Nextjs, ReactJs, and mobile apps using React Native with SCRUM agile development.",
+    title: "Deni Sugiarto — Full Stack Web Developer",
+    description: OG_DESCRIPTION,
     images: [
       {
-        url: "/android-chrome-512x512.png",
-        width: 512,
-        height: 512,
-        alt: "logo image",
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Messy data in, fast apps out. Deni Sugiarto, full stack web developer.",
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    site: process.env.NEXT_PUBLIC_SITE_URL,
+    title: "Deni Sugiarto — Full Stack Web Developer",
+    description: OG_DESCRIPTION,
+    images: ["/og.png"],
   },
   robots: {
     index: true,
     follow: true,
   },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/site.webmanifest",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#E9E7E1",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -76,32 +94,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-lang="en"
+      className="v4-smooth"
+      suppressHydrationWarning
+    >
       <head>
-        <link rel="dns-prefetch" href="https://cdn.sanity.io" />
-        <link
-          rel="preconnect"
-          href="https://cdn.sanity.io"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="dns-prefetch"
-          href={`https://${process.env.NEXT_PUBLIC_SANITY_PROJECT_ID}.apicdn.sanity.io`}
-        />
-        {/* Defer DNS prefetch for analytics until needed */}
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-        {/* Preload critical hero image if exists */}
+        {/* Display font (self-hosted subset, app/fonts.css): the 800 face renders the LCP headline. */}
         <link
           rel="preload"
-          href="/img/profile.webp"
-          as="image"
-          type="image/webp"
-          fetchPriority="high"
+          href="/fonts/bricolage-800-latin.v1.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
         />
+        <script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />
+        <link rel="dns-prefetch" href="https://cdn.sanity.io" />
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
       </head>
       <body
-        className={`${spaceGrotesk.className} ${archivo.variable} ${spaceGrotesk.variable}`}
+        className={`${geist.className} ${geist.variable} ${geistMono.variable}`}
         suppressHydrationWarning
       >
         {/* Google Analytics - Deferred loading */}
@@ -109,15 +122,9 @@ export default function RootLayout({
           measurementId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS || ""}
         />
 
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          themes={["dark", "light"]}
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          <QueryProvider>{children}</QueryProvider>
-        </ThemeProvider>
+        {/* v4 is light-only and no live route uses React Query, so the old ThemeProvider and
+            QueryProvider are not mounted (less JS before first paint). Files kept in components/. */}
+        {children}
       </body>
     </html>
   );

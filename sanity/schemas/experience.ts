@@ -28,6 +28,24 @@ export const experience = defineType({
       type: "string",
     }),
     defineField({
+      name: "countryCode",
+      title: "Country label",
+      type: "string",
+      description: "Two-letter label shown on the home page, e.g. ID, SG, NZ, US. Empty: derived from Location.",
+      validation: (Rule) => Rule.max(3),
+    }),
+    defineField({
+      name: "tagline",
+      title: "Home tagline (EN / ID)",
+      type: "object",
+      description: "Short note after the company name on the home page. Fill both languages, or leave both empty.",
+      fields: [
+        defineField({ name: "en", title: "English", type: "string" }),
+        defineField({ name: "id", title: "Bahasa Indonesia", type: "string" }),
+      ],
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
       name: "employmentType",
       title: "Employment Type",
       type: "string",

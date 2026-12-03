@@ -1,93 +1,97 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { Layout } from "@/components/Layout/Layout";
 import { getProjects } from "@/lib/sanity-queries";
-import ProjectsStaticList from "@/features/projects/projects-static-list";
+import { T } from "@/lib/v4/i18n";
+
+const DESCRIPTION =
+  "Web and mobile projects by Deni Sugiarto, full stack web developer: what each one is, the stack, and links where public.";
 
 export const metadata: Metadata = {
-  title: "Projects | Deni Sugiarto",
-  description:
-    "Explore my portfolio of web development projects, mobile apps, and software solutions. Built with modern technologies and best practices.",
+  title: "Projects",
+  description: DESCRIPTION,
+  alternates: { canonical: "/projects" },
   openGraph: {
-    title: "Projects | Deni Sugiarto",
-    description:
-      "Explore my portfolio of web development projects, mobile apps, and software solutions.",
+    title: "Projects — Deni Sugiarto",
+    description: DESCRIPTION,
+    url: "/projects",
     type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Projects | Deni Sugiarto",
-    description:
-      "Explore my portfolio of web development projects, mobile apps, and software solutions.",
-  },
+  twitter: { card: "summary_large_image", title: "Projects — Deni Sugiarto", description: DESCRIPTION },
 };
 
-// Enable ISR with 60 second revalidation
+// ISR with 60 second revalidation (unchanged)
 export const revalidate = 60;
 
 export default async function ProjectsPage() {
-  // Fetch projects at build time and revalidate every 60 seconds
-  const projects = await getProjects();
+  let projects: Awaited<ReturnType<typeof getProjects>> = [];
+  try {
+    projects = await getProjects();
+  } catch (error) {
+    console.error("Error fetching projects:", error);
+  }
 
   return (
-    <Layout activeNavbar="Projects" isNavColorBlack>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pb-0 pt-20 lg:pt-32">
-        {/* Background Elements */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-10 top-20 h-72 w-72 rounded-none bg-primary/5 blur-3xl"></div>
-          <div className="absolute bottom-20 right-10 h-96 w-96 rounded-none bg-secondary/5 blur-3xl"></div>
+    <Layout activeNavbar="Projects">
+      <div className="v4-page pad" style={{ paddingBottom: 64 }}>
+        <div className="label">
+          <T en="Projects" id="Proyek" />
         </div>
+        <h1>
+          <T
+            en={
+              <>
+                Things I&apos;ve
+                <br />
+                <span className="soft">built.</span>
+              </>
+            }
+            id={
+              <>
+                Yang pernah
+                <br />
+                <span className="soft">saya bangun.</span>
+              </>
+            }
+          />
+        </h1>
+        <p className="lede">
+          <T
+            en="Side projects and client work. For the problems and results, see Selected work on the home page."
+            id="Proyek pribadi dan proyek klien. Untuk masalah dan hasilnya, lihat Hasil kerja terpilih di halaman utama."
+          />
+        </p>
+      </div>
 
-        <div className="container relative z-10">
-          <div className="mb-2 text-center">
-            <div className="mb-4 inline-flex items-center gap-2 border-[3px] border-foreground bg-primary px-3 py-1 text-xs font-black uppercase tracking-widest text-primary-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))] md:mb-6 md:px-4 md:py-2 md:text-sm">
-              <span className="h-2.5 w-2.5 animate-pulse border-2 border-foreground bg-success"></span>
-              Portfolio Showcase
-            </div>
-
-            <h1 className="mb-4 text-4xl font-black uppercase tracking-tight text-foreground md:mb-6 md:text-5xl lg:text-7xl">
-              My{" "}
-              <span className="inline-block border-[3px] border-foreground bg-primary px-2 text-primary-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))]">
-                Projects
-              </span>
-            </h1>
-
-            <p className="mx-auto max-w-3xl text-sm font-bold leading-relaxed text-foreground/80 md:text-lg md:leading-relaxed">
-              A curated collection of web applications, mobile apps, and
-              software solutions I&apos;ve crafted. Each project represents a
-              unique challenge and showcases different technologies and
-              methodologies.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-black uppercase md:mt-8 md:gap-6 md:text-sm">
-              <div className="flex items-center gap-2 border-[3px] border-foreground bg-background px-3 py-1.5 shadow-[4px_4px_0px_0px_hsl(var(--foreground))]">
-                <div className="h-3.5 w-3.5 border-2 border-foreground bg-success"></div>
-                <span className="whitespace-nowrap text-foreground">
-                  {projects.length} Projects
+      <section className="work pad" style={{ paddingTop: 48, paddingBottom: 96 }}>
+        <h2 className="label">
+          {projects.length} <T en="projects" id="proyek" />
+        </h2>
+        <div className="rows" style={{ marginTop: 24 }}>
+          {projects.map((p, i) => {
+            const year = p.completedAt ? new Date(p.completedAt).getUTCFullYear() : null;
+            const tags = (p.technologies || []).map((t) => t?.name).filter(Boolean).slice(0, 4);
+            return (
+              <Link className="row" key={p._id} href={`/projects/${p.slug?.current}`}>
+                <span className="n">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{p.title}</h3>
+                {(p.shortDescription || p.description) && (
+                  <p className="desc">{p.shortDescription || p.description}</p>
+                )}
+                <span className="meta">
+                  <span className="tags">
+                    {tags.map((t) => (
+                      <span key={t}>{t}</span>
+                    ))}
+                  </span>
+                  <span className="yr">
+                    {[p.category, year].filter(Boolean).join(" · ")}
+                  </span>
                 </span>
-              </div>
-              <div className="flex items-center gap-2 border-[3px] border-foreground bg-background px-3 py-1.5 shadow-[4px_4px_0px_0px_hsl(var(--foreground))]">
-                <div className="h-3.5 w-3.5 border-2 border-foreground bg-accent"></div>
-                <span className="whitespace-nowrap text-foreground">
-                  {
-                    new Set(
-                      projects.flatMap(
-                        (p) => p.technologies?.map((t) => t.name) || [],
-                      ),
-                    ).size
-                  }{" "}
-                  Technologies
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Section */}
-      <section className="pb-20 pt-0 lg:pb-32">
-        <div className="container">
-          <ProjectsStaticList initialProjects={projects} />
+              </Link>
+            );
+          })}
         </div>
       </section>
     </Layout>

@@ -8,7 +8,7 @@ export const client = createClient({
   useCdn: process.env.NODE_ENV === "production",
   apiVersion: "2024-01-01",
   perspective: "published",
-  token: process.env.SANITY_API_TOKEN, // Optional: only if dataset is private
+  // No token: the dataset is public and the site only reads published content.
 });
 
 const builder = imageUrlBuilder(client);
@@ -32,6 +32,13 @@ export interface BlogCategory {
   icon?: string;
 }
 
+export interface HeroStat {
+  before?: number;
+  after?: number;
+  unit?: string;
+  label?: string;
+}
+
 export interface BlogPost {
   _id: string;
   title: string;
@@ -45,6 +52,8 @@ export interface BlogPost {
   readTime?: number;
   published: boolean;
   featured: boolean;
+  /** Optional measured result for the featured card chart (before → after). */
+  heroStat?: HeroStat | null;
   seo?: {
     metaTitle?: string;
     metaDescription?: string;
@@ -120,13 +129,6 @@ export interface Project {
   };
 }
 
-export interface ContactMessage {
-  _id?: string;
-  name: string;
-  email: string;
-  message: string;
-}
-
 export interface SEOSettings {
   _id: string;
   pageId: string;
@@ -166,6 +168,8 @@ export interface Experience {
   featured: boolean;
   order: number;
   visible: boolean;
+  countryCode?: string;
+  tagline?: { en?: string; id?: string };
 }
 
 export interface HeroSection {

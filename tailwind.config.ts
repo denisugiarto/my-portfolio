@@ -32,9 +32,11 @@ const config = {
     scrollBehavior: "smooth",
     extend: {
       fontFamily: {
-        body: ["var(--font-space-grotesk)", "sans-serif"],
-        title: ["var(--font-archivo)", "sans-serif"],
-        sans: ["var(--font-space-grotesk)", "system-ui", "-apple-system"],
+        body: ["var(--font-geist)", "system-ui", "sans-serif"],
+        title: ["var(--font-bricolage)", "system-ui", "sans-serif"],
+        display: ["var(--font-bricolage)", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+        sans: ["var(--font-geist)", "system-ui", "-apple-system"],
       },
       fontSize: {
         "3xl": "32px",
@@ -45,6 +47,11 @@ const config = {
           "linear-gradient(to left bottom, #a8d8ea, #d8b4fe, #fecaca)",
       },
       colors: {
+        paper: { DEFAULT: "#E9E7E1", 2: "#F4F3EF" },
+        ink: { DEFAULT: "#111111", 2: "#2A2A2A" },
+        mute: "#62625D",
+        hot: "#FF4A1C",
+        ok: "#178A45",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

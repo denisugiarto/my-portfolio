@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 export const metadata: Metadata = {
   title: "Experience Management",
   description: "Manage your work experiences through Sanity CMS.",
+  robots: { index: false, follow: false },
 };
 
 export default function ExperienceManagementPage() {

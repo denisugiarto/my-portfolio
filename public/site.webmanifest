@@ -1,6 +1,6 @@
 {
-  "name": "denisugiarto",
-  "short_name": "ds",
+  "name": "Deni Sugiarto",
+  "short_name": "Deni",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -13,7 +13,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#E9E7E1",
+  "background_color": "#E9E7E1",
   "display": "standalone"
 }

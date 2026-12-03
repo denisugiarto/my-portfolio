@@ -1,6 +1,6 @@
 {
-  "theme_color": "#1e3b8a",
-  "background_color": "#ffffff",
+  "theme_color": "#E9E7E1",
+  "background_color": "#E9E7E1",
   "icons": [
     {
       "purpose": "maskable",
@@ -23,7 +23,7 @@
   "short_name": "denisugiarto",
   "start_url": "https://denisugiarto.my.id",
   "scope": "https://denisugiarto.my.id/",
-  "description": "Deni Sugiarto's personal website for a frontend web developer",
+  "description": "Deni Sugiarto, full stack web developer: messy data in, fast apps out.",
   "id": "https://denisugiarto.my.id/",
   "shortcuts": [
     {
